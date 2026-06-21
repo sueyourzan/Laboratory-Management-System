@@ -1,0 +1,65 @@
+erDiagram
+    users ||--o{ equipment : "创建"
+    users ||--o{ consumables : "创建"
+    users ||--o{ repair_orders : "报修"
+    users ||--o{ repair_orders : "维修"
+    users ||--o{ consumable_requisitions : "领用"
+    equipment ||--o{ repair_orders : "关联"
+    consumables ||--o{ consumable_requisitions : "关联"
+
+    users {
+        int id PK "主键"
+        varchar username UK "用户名"
+        varchar password "密码"
+        varchar real_name "真实姓名"
+        enum role "角色 admin/teacher/lab_manager"
+        varchar phone "手机号"
+        varchar email "邮箱"
+        datetime create_time "创建时间"
+    }
+
+    equipment {
+        int id PK "主键"
+        varchar name "设备名称"
+        varchar model "型号"
+        varchar serial_number UK "序列号"
+        varchar location "存放位置"
+        enum status "状态 正常/故障/维修中/已报废"
+        date purchase_date "购置日期"
+        text description "描述"
+        int created_by FK "创建人"
+    }
+
+    consumables {
+        int id PK "主键"
+        varchar name "耗材名称"
+        varchar category "分类"
+        varchar unit "单位"
+        int stock_quantity "库存数量"
+        int safety_stock "安全库存阈值"
+        varchar location "存放位置"
+        text description "描述"
+        int created_by FK "创建人"
+    }
+
+    repair_orders {
+        int id PK "主键"
+        int equipment_id FK "设备ID"
+        int reporter_id FK "报修人ID"
+        int handler_id FK "维修人ID(可空)"
+        text fault_description "故障描述"
+        enum status "状态 待受理/维修中/已修复/已关闭"
+        datetime report_time "报修时间"
+        datetime complete_time "完成时间(可空)"
+        text repair_notes "维修备注"
+    }
+
+    consumable_requisitions {
+        int id PK "主键"
+        int consumable_id FK "耗材ID"
+        int user_id FK "领用人ID"
+        int quantity "领用数量"
+        datetime requisition_time "领用时间"
+        varchar purpose "用途"
+        enum status "状态 已领用/已归还"
+    }

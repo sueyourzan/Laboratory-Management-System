@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>实验室设备报修与耗材管理系统</title>
+<link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.bootcdn.net/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<link href="/static/style.css" rel="stylesheet">
+</head>
+<body>
+
+<nav class="navbar navbar-dark bg-primary mb-3">
+  <div class="container-fluid">
+    <span class="navbar-brand mb-0 h1">
+      <i class="bi bi-building"></i> 实验室设备报修与耗材管理系统
+    </span>
+    <span class="text-white-50 small">数据库课程设计</span>
+  </div>
+</nav>
+
+<div class="container-fluid">
+  <!-- 消息提示 -->
+  <div id="alertBox" style="display:none" class="alert alert-dismissible fade show position-fixed top-0 start-50 translate-middle-x mt-2" role="alert" style="z-index:9999">
+    <span id="alertMsg"></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+
+  <!-- Tab 导航 -->
+  <ul class="nav nav-tabs mb-3" id="mainTabs" role="tablist">
+    <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#dashboard" type="button"><i class="bi bi-speedometer2"></i> 仪表盘</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#users" type="button"><i class="bi bi-people"></i> 用户管理</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#equipment" type="button"><i class="bi bi-cpu"></i> 设备管理</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#consumables" type="button"><i class="bi bi-box-seam"></i> 耗材管理</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#repair" type="button"><i class="bi bi-tools"></i> 报修管理</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#requisitions" type="button"><i class="bi bi-cart3"></i> 耗材领用</button></li>
+  </ul>
+
+  <div class="tab-content">
+    <!-- ==================== 仪表盘 ==================== -->
+    <div class="tab-pane fade show active" id="dashboard">
+      <div class="row mb-3" id="statusCards">
+        <!-- JS 动态填充设备状态卡片 -->
+      </div>
+      <div class="card">
+        <div class="card-header"><i class="bi bi-exclamation-triangle-fill text-danger"></i> 低库存告警</div>
+        <div class="card-body">
+          <table class="table table-sm table-hover" id="lowStockTable">
+            <thead><tr><th>耗材</th><th>分类</th><th>当前库存</th><th>安全阈值</th><th>缺口</th><th>存放位置</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 用户管理 ==================== -->
+    <div class="tab-pane fade" id="users">
+      <button class="btn btn-sm btn-primary mb-2" onclick="showUserModal()"><i class="bi bi-plus-circle"></i> 新增用户</button>
+      <table class="table table-sm table-hover table-striped">
+        <thead><tr><th>ID</th><th>用户名</th><th>真实姓名</th><th>角色</th><th>手机号</th><th>邮箱</th><th>创建时间</th></tr></thead>
+        <tbody id="userTableBody"></tbody>
+      </table>
+    </div>
+
+    <!-- ==================== 设备管理 ==================== -->
+    <div class="tab-pane fade" id="equipment">
+      <button class="btn btn-sm btn-primary mb-2" onclick="showEquipModal()"><i class="bi bi-plus-circle"></i> 新增设备</button>
+      <table class="table table-sm table-hover table-striped">
+        <thead><tr><th>ID</th><th>名称</th><th>型号</th><th>序列号</th><th>位置</th><th>状态</th><th>购置日期</th><th>创建人</th><th>操作</th></tr></thead>
+        <tbody id="equipTableBody"></tbody>
+      </table>
+    </div>
+
+    <!-- ==================== 耗材管理 ==================== -->
+    <div class="tab-pane fade" id="consumables">
+      <button class="btn btn-sm btn-primary mb-2" onclick="showConsumableModal()"><i class="bi bi-plus-circle"></i> 新增耗材</button>
+      <table class="table table-sm table-hover table-striped">
+        <thead><tr><th>ID</th><th>名称</th><th>分类</th><th>单位</th><th>库存</th><th>安全阈值</th><th>位置</th><th>创建人</th><th>操作</th></tr></thead>
+        <tbody id="consTableBody"></tbody>
+      </table>
+    </div>
+
+    <!-- ==================== 报修管理 ==================== -->
+    <div class="tab-pane fade" id="repair">
+      <button class="btn btn-sm btn-primary mb-2" onclick="showRepairModal()"><i class="bi bi-plus-circle"></i> 新增报修</button>
+      <table class="table table-sm table-hover table-striped">
+        <thead><tr><th>ID</th><th>设备</th><th>故障描述</th><th>状态</th><th>报修人</th><th>维修人</th><th>报修时间</th><th>操作</th></tr></thead>
+        <tbody id="repairTableBody"></tbody>
+      </table>
+    </div>
+
+    <!-- ==================== 耗材领用 ==================== -->
+    <div class="tab-pane fade" id="requisitions">
+      <button class="btn btn-sm btn-primary mb-2" onclick="showRequisitionModal()"><i class="bi bi-cart-plus"></i> 领用耗材</button>
+      <table class="table table-sm table-hover table-striped">
+        <thead><tr><th>ID</th><th>耗材</th><th>领用人</th><th>数量</th><th>用途</th><th>状态</th><th>领用时间</th><th>操作</th></tr></thead>
+        <tbody id="reqTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 模态框：用户 ==================== -->
+<div class="modal fade" id="userModal" tabindex="-1">
+  <div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title">新增用户</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+      <form id="userForm">
+        <div class="mb-2"><label class="form-label">用户名</label><input class="form-control form-control-sm" name="username" required></div>
+        <div class="mb-2"><label class="form-label">密码</label><input class="form-control form-control-sm" name="password" type="password" value="123456" required></div>
+        <div class="mb-2"><label class="form-label">真实姓名</label><input class="form-control form-control-sm" name="real_name" required></div>
+        <div class="mb-2"><label class="form-label">角色</label><select class="form-select form-select-sm" name="role">
+          <option value="teacher">教师</option><option value="lab_manager">实验室管理员</option><option value="admin">系统管理员</option></select></div>
+        <div class="mb-2"><label class="form-label">手机号</label><input class="form-control form-control-sm" name="phone"></div>
+        <div class="mb-2"><label class="form-label">邮箱</label><input class="form-control form-control-sm" name="email" type="email"></div>
+      </form>
+    </div>
+    <div class="modal-footer"><button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">取消</button><button class="btn btn-sm btn-primary" onclick="submitUser()">保存</button></div>
+  </div></div>
+</div>
+
+<!-- ==================== 模态框：设备 ==================== -->
+<div class="modal fade" id="equipModal" tabindex="-1">
+  <div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title" id="equipModalTitle">新增设备</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+      <input type="hidden" id="equipEditId">
+      <div class="mb-2"><label class="form-label">设备名称</label><input class="form-control form-control-sm" id="equipName" required></div>
+      <div class="mb-2"><label class="form-label">型号</label><input class="form-control form-control-sm" id="equipModel"></div>
+      <div class="mb-2"><label class="form-label">序列号</label><input class="form-control form-control-sm" id="equipSN"></div>
+      <div class="mb-2"><label class="form-label">存放位置</label><input class="form-control form-control-sm" id="equipLoc"></div>
+      <div class="mb-2"><label class="form-label">状态</label><select class="form-select form-select-sm" id="equipStatus">
+        <option value="正常">正常</option><option value="故障">故障</option><option value="维修中">维修中</option><option value="已报废">已报废</option></select></div>
+      <div class="mb-2"><label class="form-label">购置日期</label><input class="form-control form-control-sm" id="equipDate" type="date"></div>
+      <div class="mb-2"><label class="form-label">描述</label><textarea class="form-control form-control-sm" id="equipDesc" rows="2"></textarea></div>
+      <div class="mb-2"><label class="form-label">创建人ID</label><input class="form-control form-control-sm" id="equipCreator" type="number" value="1"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">取消</button><button class="btn btn-sm btn-primary" onclick="submitEquip()">保存</button></div>
+  </div></div>
+</div>
+
+<!-- ==================== 模态框：耗材 ==================== -->
+<div class="modal fade" id="consModal" tabindex="-1">
+  <div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title" id="consModalTitle">新增耗材</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+      <input type="hidden" id="consEditId">
+      <div class="mb-2"><label class="form-label">名称</label><input class="form-control form-control-sm" id="consName" required></div>
+      <div class="mb-2"><label class="form-label">分类</label><input class="form-control form-control-sm" id="consCat"></div>
+      <div class="mb-2"><label class="form-label">单位</label><input class="form-control form-control-sm" id="consUnit" value="个"></div>
+      <div class="mb-2"><label class="form-label">当前库存</label><input class="form-control form-control-sm" id="consStock" type="number" value="0"></div>
+      <div class="mb-2"><label class="form-label">安全库存阈值</label><input class="form-control form-control-sm" id="consSafe" type="number" value="5"></div>
+      <div class="mb-2"><label class="form-label">存放位置</label><input class="form-control form-control-sm" id="consLoc"></div>
+      <div class="mb-2"><label class="form-label">描述</label><textarea class="form-control form-control-sm" id="consDesc" rows="2"></textarea></div>
+      <div class="mb-2"><label class="form-label">创建人ID</label><input class="form-control form-control-sm" id="consCreator" type="number" value="1"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">取消</button><button class="btn btn-sm btn-primary" onclick="submitCons()">保存</button></div>
+  </div></div>
+</div>
+
+<!-- ==================== 模态框：报修 ==================== -->
+<div class="modal fade" id="repairModal" tabindex="-1">
+  <div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title">新增报修</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+      <div class="mb-2"><label class="form-label">设备</label><select class="form-select form-select-sm" id="repairEquipId"></select></div>
+      <div class="mb-2"><label class="form-label">报修人ID</label><input class="form-control form-control-sm" id="repairReporter" type="number" value="3"></div>
+      <div class="mb-2"><label class="form-label">故障描述</label><textarea class="form-control form-control-sm" id="repairDesc" rows="3" required></textarea></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">取消</button><button class="btn btn-sm btn-danger" onclick="submitRepair()">提交报修</button></div>
+  </div></div>
+</div>
+
+<!-- ==================== 模态框：状态流转 ==================== -->
+<div class="modal fade" id="statusModal" tabindex="-1">
+  <div class="modal-dialog modal-sm"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title">状态流转</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+      <input type="hidden" id="statusOrderId">
+      <p>当前状态：<strong id="statusCurrent"></strong></p>
+      <div class="mb-2"><label class="form-label">目标状态</label><select class="form-select form-select-sm" id="statusTarget"></select></div>
+      <div class="mb-2"><label class="form-label">分配维修人ID（可选）</label><input class="form-control form-control-sm" id="statusHandler" type="number"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">取消</button><button class="btn btn-sm btn-primary" onclick="submitStatus()">确认流转</button></div>
+  </div></div>
+</div>
+
+<!-- ==================== 模态框：领用 ==================== -->
+<div class="modal fade" id="reqModal" tabindex="-1">
+  <div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title">领用耗材</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+      <div class="mb-2"><label class="form-label">耗材</label><select class="form-select form-select-sm" id="reqConsId"></select></div>
+      <div class="mb-2"><label class="form-label">领用人ID</label><input class="form-control form-control-sm" id="reqUserId" type="number" value="3"></div>
+      <div class="mb-2"><label class="form-label">数量</label><input class="form-control form-control-sm" id="reqQty" type="number" min="1" value="1" required></div>
+      <div class="mb-2"><label class="form-label">用途</label><input class="form-control form-control-sm" id="reqPurpose"></div>
+      <div class="alert alert-info small mb-0">
+        <i class="bi bi-info-circle"></i> <strong>数据库演示：</strong>提交后触发 INSERT → 触发器自动扣库存。若库存不足，事务回滚。
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">取消</button><button class="btn btn-sm btn-primary" onclick="submitReq()">确认领用</button></div>
+  </div></div>
+</div>
+
+<script src="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script>
+// ============================================================
+// 工具函数
+// ============================================================
+function showAlert(msg, type='success') {
+  const box = $('#alertBox');
+  box.removeClass('alert-success alert-danger alert-warning').addClass('alert-'+type);
+  $('#alertMsg').text(msg);
+  box.show();
+  setTimeout(() => box.fadeOut(), 3000);
+}
+
+function api(url, method='GET', body=null) {
+  const opts = { method, headers: {'Content-Type':'application/json'} };
+  if (body) opts.body = JSON.stringify(body);
+  return fetch(url, opts).then(r => r.json()).then(d => {
+    if (d.code >= 400) throw new Error(d.msg);
+    return d;
+  });
+}
+
+// ============================================================
+// 仪表盘
+// ============================================================
+function loadDashboard() {
+  api('/api/dashboard').then(d => {
+    const data = d.data;
+    // 状态卡片
+    const statusColor = { '正常':'success','故障':'danger','维修中':'warning','已报废':'secondary' };
+    let cards = '';
+    data.equipment_stats.forEach(s => {
+      cards += `<div class="col-md-3 mb-2"><div class="card border-${statusColor[s.status]} border-2">
+        <div class="card-body text-center py-3"><h2 class="text-${statusColor[s.status]} mb-0">${s.cnt}</h2>
+        <small class="text-muted">${s.status}</small></div></div></div>`;
+    });
+    $('#statusCards').html(cards);
+
+    // 低库存
+    let rows = '';
+    if (data.low_stock.length === 0) {
+      rows = '<tr><td colspan="6" class="text-success text-center">✓ 所有耗材库存充足</td></tr>';
+    } else {
+      data.low_stock.forEach(c => {
+        rows += `<tr class="table-danger">
+          <td>${c.name}</td><td>${c.category||''}</td>
+          <td><strong>${c.stock_quantity}</strong></td><td>${c.safety_stock}</td>
+          <td><span class="badge bg-danger">缺 ${c.shortage} ${c.unit}</span></td>
+          <td>${c.location||''}</td></tr>`;
+      });
+    }
+    $('#lowStockTable tbody').html(rows);
+  }).catch(e => showAlert(e.message, 'danger'));
+}
+
+// ============================================================
+// 用户
+// ============================================================
+function loadUsers() {
+  api('/api/users').then(d => {
+    let rows = '';
+    d.data.forEach(u => {
+      rows += `<tr><td>${u.id}</td><td>${u.username}</td><td>${u.real_name}</td>
+        <td><span class="badge bg-info">${u.role}</span></td>
+        <td>${u.phone||''}</td><td>${u.email||''}</td><td>${u.create_time}</td></tr>`;
+    });
+    $('#userTableBody').html(rows);
+  }).catch(e => showAlert(e.message, 'danger'));
+}
+
+function showUserModal() { new bootstrap.Modal('#userModal').show(); }
+
+function submitUser() {
+  const form = document.getElementById('userForm');
+  const data = Object.fromEntries(new FormData(form));
+  api('/api/users', 'POST', data)
+    .then(() => { bootstrap.Modal.getInstance('#userModal').hide(); form.reset(); loadUsers(); showAlert('用户创建成功'); })
+    .catch(e => showAlert(e.message, 'danger'));
+}
+
+// ============================================================
+// 设备
+// ============================================================
+function loadEquipment() {
+  api('/api/equipment').then(d => {
+    let rows = '';
+    const statusBadge = { '正常':'success','故障':'danger','维修中':'warning','已报废':'dark' };
+    d.data.forEach(e => {
+      rows += `<tr>
+        <td>${e.id}</td><td>${e.name}</td><td>${e.model||''}</td><td>${e.serial_number||''}</td>
+        <td>${e.location||''}</td><td><span class="badge bg-${statusBadge[e.status]}">${e.status}</span></td>
+        <td>${e.purchase_date||''}</td><td>${e.creator_name||''}</td>
+        <td>
+          <button class="btn btn-sm btn-outline-warning" onclick="editEquip(${e.id},'${e.name}','${e.model||''}','${e.serial_number||''}','${e.location||''}','${e.status}','${e.purchase_date||''}','${(e.description||'').replace(/'/g,"\\'")}')"><i class="bi bi-pencil"></i></button>
+          <button class="btn btn-sm btn-outline-danger" onclick="deleteEquip(${e.id})"><i class="bi bi-trash"></i></button>
+        </td></tr>`;
+    });
+    $('#equipTableBody').html(rows);
+  }).catch(e => showAlert(e.message, 'danger'));
+}
+
+function showEquipModal() {
+  $('#equipEditId').val('');
+  $('#equipModalTitle').text('新增设备');
+  $('#equipName,#equipModel,#equipSN,#equipLoc,#equipDesc').val('');
+  $('#equipStatus').val('正常'); $('#equipDate').val(''); $('#equipCreator').val('1');
+  new bootstrap.Modal('#equipModal').show();
+}
+
+function editEquip(id, name, model, sn, loc, status, date, desc) {
+  $('#equipEditId').val(id);
+  $('#equipModalTitle').text('编辑设备');
+  $('#equipName').val(name); $('#equipModel').val(model); $('#equipSN').val(sn);
+  $('#equipLoc').val(loc); $('#equipStatus').val(status); $('#equipDate').val(date);
+  $('#equipDesc').val(desc); $('#equipCreator').val('');
+  new bootstrap.Modal('#equipModal').show();
+}
+
+function submitEquip() {
+  const eid = $('#equipEditId').val();
+  const data = {
+    name: $('#equipName').val(), model: $('#equipModel').val(), serial_number: $('#equipSN').val(),
+    location: $('#equipLoc').val(), status: $('#equipStatus').val(),
+    purchase_date: $('#equipDate').val()||null, description: $('#equipDesc').val()
+  };
+  if (!eid) data.created_by = parseInt($('#equipCreator').val())||1;
+  const method = eid ? 'PUT' : 'POST';
+  const url = eid ? `/api/equipment/${eid}` : '/api/equipment';
+  api(url, method, data)
+    .then(() => { bootstrap.Modal.getInstance('#equipModal').hide(); loadEquipment(); showAlert(eid?'设备更新成功':'设备创建成功'); })
+    .catch(e => showAlert(e.message, 'danger'));
+}
+
+function deleteEquip(id) {
+  if (!confirm('确定删除此设备？')) return;
+  api(`/api/equipment/${id}`, 'DELETE')
+    .then(() => { loadEquipment(); showAlert('设备已删除'); })
+    .catch(e => showAlert(e.message, 'danger'));
+}
+
+// ============================================================
+// 耗材
+// ============================================================
+function loadConsumables() {
+  api('/api/consumables').then(d => {
+    let rows = '';
+    d.data.forEach(c => {
+      const low = c.stock_quantity <= c.safety_stock ? 'table-danger' : '';
+      rows += `<tr class="${low}">
+        <td>${c.id}</td><td>${c.name}</td><td>${c.category||''}</td><td>${c.unit}</td>
+        <td><strong>${c.stock_quantity}</strong></td><td>${c.safety_stock}</td>
+        <td>${c.location||''}</td><td>${c.creator_name||''}</td>
+        <td>
+          <button class="btn btn-sm btn-outline-warning" onclick="editCons(${c.id},'${c.name.replace(/'/g,"\\'")}','${c.category||''}','${c.unit}','${c.stock_quantity}','${c.safety_stock}','${c.location||''}','${(c.description||'').replace(/'/g,"\\'")}')"><i class="bi bi-pencil"></i></button>
+        </td></tr>`;
+    });
+    $('#consTableBody').html(rows);
+  }).catch(e => showAlert(e.message, 'danger'));
+}
+
+function showConsumableModal() {
+  $('#consEditId').val('');
+  $('#consModalTitle').text('新增耗材');
+  $('#consName,#consCat,#consLoc,#consDesc').val('');
+  $('#consUnit').val('个'); $('#consStock').val('0'); $('#consSafe').val('5'); $('#consCreator').val('1');
+  new bootstrap.Modal('#consModal').show();
+}
+
+function editCons(id, name, cat, unit, stock, safe, loc, desc) {
+  $('#consEditId').val(id);
+  $('#consModalTitle').text('编辑耗材');
+  $('#consName').val(name); $('#consCat').val(cat); $('#consUnit').val(unit);
+  $('#consStock').val(stock); $('#consSafe').val(safe); $('#consLoc').val(loc); $('#consDesc').val(desc);
+  new bootstrap.Modal('#consModal').show();
+}
+
+function submitCons() {
+  const cid = $('#consEditId').val();
+  const data = {
+    name: $('#consName').val(), category: $('#consCat').val(), unit: $('#consUnit').val(),
+    stock_quantity: parseInt($('#consStock').val())||0, safety_stock: parseInt($('#consSafe').val())||5,
+    location: $('#consLoc').val(), description: $('#consDesc').val()
+  };
+  if (!cid) data.created_by = parseInt($('#consCreator').val())||1;
+  const method = cid ? 'PUT' : 'POST';
+  const url = cid ? `/api/consumables/${cid}` : '/api/consumables';
+  api(url, method, data)
+    .then(() => { bootstrap.Modal.getInstance('#consModal').hide(); loadConsumables(); loadDashboard(); showAlert(cid?'耗材更新成功':'耗材创建成功'); })
+    .catch(e => showAlert(e.message, 'danger'));
+}
+
+// ============================================================
+// 报修管理
+// ============================================================
+function loadRepairOrders() {
+  api('/api/repair-orders').then(d => {
+    let rows = '';
+    const sb = { '待受理':'warning','维修中':'info','已修复':'success','已关闭':'secondary' };
+    d.data.forEach(r => {
+      // 可操作的状态流转按钮
+      let nextBtn = '';
+      if (r.status === '待受理') nextBtn = `<button class="btn btn-sm btn-outline-info" onclick="showStatus(${r.id},'${r.status}')">受理</button>`;
+      else if (r.status === '维修中') nextBtn = `<button class="btn btn-sm btn-outline-success" onclick="showStatus(${r.id},'${r.status}')">修复</button>`;
+      else if (r.status === '已修复') nextBtn = `<button class="btn btn-sm btn-outline-dark" onclick="showStatus(${r.id},'${r.status}')">关闭</button>`;
+
+      rows += `<tr>
+        <td>${r.id}</td><td>${r.equipment_name}</td><td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${r.fault_description}">${r.fault_description}</td>
+        <td><span class="badge bg-${sb[r.status]}">${r.status}</span></td>
+        <td>${r.reporter_name}</td><td>${r.handler_name||'未分配'}</td>
+        <td>${r.report_time}</td>
+        <td>${nextBtn}</td></tr>`;
+    });
+    $('#repairTableBody').html(rows);
+  }).catch(e => showAlert(e.message, 'danger'));
+}
+
+function showRepairModal() {
+  // 加载设备下拉
+  api('/api/equipment').then(d => {
+    let opts = '';
+    d.data.forEach(e => { opts += `<option value="${e.id}">${e.name} [${e.status}]</option>`; });
+    $('#repairEquipId').html(opts);
+    $('#repairDesc').val('');
+    new bootstrap.Modal('#repairModal').show();
+  }).catch(e => showAlert(e.message, 'danger'));
+}
+
+function submitRepair() {
+  api('/api/repair-orders', 'POST', {
+    equipment_id: parseInt($('#repairEquipId').val()),
+    reporter_id: parseInt($('#repairReporter').val())||3,
+    fault_description: $('#repairDesc').val()
+  }).then(() => {
+    bootstrap.Modal.getInstance('#repairModal').hide();
+    loadRepairOrders(); loadEquipment(); loadDashboard();
+    showAlert('报修提交成功（触发器已将设备标记为故障）');
+  }).catch(e => showAlert(e.message, 'danger'));
+}
+
+function showStatus(orderId, currentStatus) {
+  $('#statusOrderId').val(orderId);
+  $('#statusCurrent').text(currentStatus);
+  let opts = '';
+  if (currentStatus === '待受理') opts = '<option value="维修中">维修中 — 开始维修</option><option value="已关闭">已关闭 — 取消报修</option>';
+  else if (currentStatus === '维修中') opts = '<option value="已修复">已修复 — 维修完成</option>';
+  else if (currentStatus === '已修复') opts = '<option value="已关闭">已关闭 — 归档</option>';
+  $('#statusTarget').html(opts);
+  $('#statusHandler').val('');
+  new bootstrap.Modal('#statusModal').show();
+}
+
+function submitStatus() {
+  const orderId = $('#statusOrderId').val();
+  const body = { status: $('#statusTarget').val() };
+  const hid = $('#statusHandler').val();
+  if (hid) body.handler_id = parseInt(hid);
+
+  api(`/api/repair-orders/${orderId}/status`, 'PUT', body)
+    .then(() => {
+      bootstrap.Modal.getInstance('#statusModal').hide();
+      loadRepairOrders(); loadEquipment(); loadDashboard();
+      showAlert('状态流转成功（存储过程已更新报修单+联动设备状态）');
+    }).catch(e => showAlert(e.message, 'danger'));
+}
+
+// ============================================================
+// 耗材领用
+// ============================================================
+function loadRequisitions() {
+  api('/api/requisitions').then(d => {
+    let rows = '';
+    d.data.forEach(r => {
+      let action = '';
+      if (r.status === '已领用') action = `<button class="btn btn-sm btn-outline-success" onclick="returnReq(${r.id})">归还</button>`;
+      rows += `<tr>
+        <td>${r.id}</td><td>${r.consumable_name}</td><td>${r.user_name}</td>
+        <td>${r.quantity} ${r.unit}</td><td>${r.purpose||''}</td>
+        <td><span class="badge bg-${r.status==='已领用'?'primary':'secondary'}">${r.status}</span></td>
+        <td>${r.requisition_time}</td><td>${action}</td></tr>`;
+    });
+    $('#reqTableBody').html(rows);
+  }).catch(e => showAlert(e.message, 'danger'));
+}
+
+function showRequisitionModal() {
+  api('/api/consumables').then(d => {
+    let opts = '';
+    d.data.forEach(c => { opts += `<option value="${c.id}">${c.name} (库存: ${c.stock_quantity} ${c.unit})</option>`; });
+    $('#reqConsId').html(opts);
+    $('#reqQty').val('1'); $('#reqPurpose').val(''); $('#reqUserId').val('3');
+    new bootstrap.Modal('#reqModal').show();
+  }).catch(e => showAlert(e.message, 'danger'));
+}
+
+function submitReq() {
+  api('/api/requisitions', 'POST', {
+    consumable_id: parseInt($('#reqConsId').val()),
+    user_id: parseInt($('#reqUserId').val())||3,
+    quantity: parseInt($('#reqQty').val())||1,
+    purpose: $('#reqPurpose').val()
+  }).then(() => {
+    bootstrap.Modal.getInstance('#reqModal').hide();
+    loadRequisitions(); loadConsumables(); loadDashboard();
+    showAlert('领用成功（触发器已自动扣减库存）');
+  }).catch(e => showAlert(e.message, 'danger'));
+}
+
+function returnReq(id) {
+  if (!confirm('确认归还此耗材？')) return;
+  api(`/api/requisitions/${id}/return`, 'PUT')
+    .then(() => { loadRequisitions(); loadConsumables(); loadDashboard(); showAlert('归还成功（库存已恢复）'); })
+    .catch(e => showAlert(e.message, 'danger'));
+}
+
+// ============================================================
+// 初始化：加载仪表盘 + Tab 切换懒加载
+// ============================================================
+$(function() {
+  loadDashboard();
+  // Tab 切换时懒加载
+  $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function(e) {
+    const target = $(e.target).data('bs-target');
+    if (target === '#dashboard') loadDashboard();
+    else if (target === '#users') loadUsers();
+    else if (target === '#equipment') loadEquipment();
+    else if (target === '#consumables') loadConsumables();
+    else if (target === '#repair') loadRepairOrders();
+    else if (target === '#requisitions') loadRequisitions();
+  });
+});
+</script>
+
+</body>
+</html>
