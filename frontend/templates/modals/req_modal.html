@@ -1,0 +1,16 @@
+<!-- 模态框：领用 -->
+<div class="modal fade" id="reqModal" tabindex="-1">
+  <div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title">领用耗材</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+      <div class="mb-2"><label class="form-label">耗材</label><select class="form-select form-select-sm" id="reqConsId"></select></div>
+      <div class="mb-2"><label class="form-label">领用人ID</label><input class="form-control form-control-sm" id="reqUserId" type="number" value="3"></div>
+      <div class="mb-2"><label class="form-label">数量</label><input class="form-control form-control-sm" id="reqQty" type="number" min="1" value="1" required></div>
+      <div class="mb-2"><label class="form-label">用途</label><input class="form-control form-control-sm" id="reqPurpose"></div>
+      <div class="alert alert-info small mb-0">
+        <i class="bi bi-info-circle"></i> <strong>数据库演示：</strong>提交后触发 INSERT → 触发器自动扣库存。若库存不足，事务回滚。
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">取消</button><button class="btn btn-sm btn-primary" onclick="submitReq()">确认领用</button></div>
+  </div></div>
+</div>

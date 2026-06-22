@@ -1,0 +1,19 @@
+<!-- 模态框：设备 -->
+<div class="modal fade" id="equipModal" tabindex="-1">
+  <div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title" id="equipModalTitle">新增设备</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+      <input type="hidden" id="equipEditId">
+      <div class="mb-2"><label class="form-label">设备名称</label><input class="form-control form-control-sm" id="equipName" required></div>
+      <div class="mb-2"><label class="form-label">型号</label><input class="form-control form-control-sm" id="equipModel"></div>
+      <div class="mb-2"><label class="form-label">序列号</label><input class="form-control form-control-sm" id="equipSN"></div>
+      <div class="mb-2"><label class="form-label">存放位置</label><input class="form-control form-control-sm" id="equipLoc"></div>
+      <div class="mb-2"><label class="form-label">状态</label><select class="form-select form-select-sm" id="equipStatus">
+        <option value="正常">正常</option><option value="故障">故障</option><option value="维修中">维修中</option><option value="已报废">已报废</option></select></div>
+      <div class="mb-2"><label class="form-label">购置日期</label><input class="form-control form-control-sm" id="equipDate" type="date"></div>
+      <div class="mb-2"><label class="form-label">描述</label><textarea class="form-control form-control-sm" id="equipDesc" rows="2"></textarea></div>
+      <div class="mb-2"><label class="form-label">创建人ID</label><input class="form-control form-control-sm" id="equipCreator" type="number" value="1"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">取消</button><button class="btn btn-sm btn-primary" onclick="submitEquip()">保存</button></div>
+  </div></div>
+</div>

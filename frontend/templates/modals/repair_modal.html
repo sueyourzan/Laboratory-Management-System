@@ -1,0 +1,12 @@
+<!-- 模态框：报修 -->
+<div class="modal fade" id="repairModal" tabindex="-1">
+  <div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title">新增报修</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+      <div class="mb-2"><label class="form-label">设备</label><select class="form-select form-select-sm" id="repairEquipId"></select></div>
+      <div class="mb-2"><label class="form-label">报修人ID</label><input class="form-control form-control-sm" id="repairReporter" type="number" value="3"></div>
+      <div class="mb-2"><label class="form-label">故障描述</label><textarea class="form-control form-control-sm" id="repairDesc" rows="3" required></textarea></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">取消</button><button class="btn btn-sm btn-danger" onclick="submitRepair()">提交报修</button></div>
+  </div></div>
+</div>

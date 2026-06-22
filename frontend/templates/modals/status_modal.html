@@ -1,0 +1,13 @@
+<!-- 模态框：状态流转 -->
+<div class="modal fade" id="statusModal" tabindex="-1">
+  <div class="modal-dialog modal-sm"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title">状态流转</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+      <input type="hidden" id="statusOrderId">
+      <p>当前状态：<strong id="statusCurrent"></strong></p>
+      <div class="mb-2"><label class="form-label">目标状态</label><select class="form-select form-select-sm" id="statusTarget"></select></div>
+      <div class="mb-2"><label class="form-label">分配维修人ID（可选）</label><input class="form-control form-control-sm" id="statusHandler" type="number"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">取消</button><button class="btn btn-sm btn-primary" onclick="submitStatus()">确认流转</button></div>
+  </div></div>
+</div>
